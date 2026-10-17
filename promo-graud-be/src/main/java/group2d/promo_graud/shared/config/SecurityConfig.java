@@ -22,7 +22,15 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import group2d.promo_graud.modules.auth.component.CustomJwtDecoder;
 import group2d.promo_graud.modules.auth.component.JwtAuthenticationEntryPoint;
+<<<<<<< HEAD
 import group2d.promo_graud.shared.filter.RateLimitFilter;
+=======
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
+>>>>>>> 800e754 (fix/auth: configCors security)
 
 @Configuration
 @EnableMethodSecurity
@@ -60,11 +68,15 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) {
-        httpSecurity.authorizeHttpRequests(
+        httpSecurity
+          .cors(Customizer.withDefaults())
+          .authorizeHttpRequests(
                 request ->
                         request.requestMatchers(HttpMethod.POST, publicEndpoints)
                                 .permitAll()
                                 .requestMatchers(HttpMethod.GET, publicEndpointsGet)
+                                .permitAll() 
+                                .requestMatchers(HttpMethod.OPTIONS, "/**")
                                 .permitAll()
                                 .requestMatchers(swaggerEndpoint)
                                 .permitAll()
@@ -136,5 +148,17 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(){
+      CorsConfiguration configuration = new CorsConfiguration();
+      configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+      configuration.setAllowedMethods(List.of("GET","POST","PUT","DELETE","PATCH","OPTIONS"));
+      configuration.setAllowedHeaders(List.of("*"));
+      configuration.setAllowCredentials(true);
+      UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+      source.registerCorsConfiguration("/**",configuration);
+      return source;
     }
 }
