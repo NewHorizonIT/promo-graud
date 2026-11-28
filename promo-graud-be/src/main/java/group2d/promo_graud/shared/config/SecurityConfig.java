@@ -60,18 +60,22 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) {
-        httpSecurity.authorizeHttpRequests(
-                request ->
-                        request.requestMatchers(HttpMethod.POST, publicEndpoints)
-                                .permitAll()
-                                .requestMatchers(HttpMethod.GET, publicEndpointsGet)
-                                .permitAll()
-                                .requestMatchers(swaggerEndpoint)
-                                .permitAll()
-                                .requestMatchers("/ws/**")
-                                .permitAll()
-                                .anyRequest()
-                                .authenticated());
+        httpSecurity
+                .cors(Customizer.withDefaults())
+                .authorizeHttpRequests(
+                        request ->
+                                request.requestMatchers(HttpMethod.POST, publicEndpoints)
+                                        .permitAll()
+                                        .requestMatchers(HttpMethod.GET, publicEndpointsGet)
+                                        .permitAll()
+                                        .requestMatchers(HttpMethod.OPTIONS, "/**")
+                                        .permitAll()
+                                        .requestMatchers(swaggerEndpoint)
+                                        .permitAll()
+                                        .requestMatchers("/ws/**")
+                                        .permitAll()
+                                        .anyRequest()
+                                        .authenticated());
 
         // dùng oauth2ResourceServer cấu hình ứng dụng hoạt động (mọi request gửi tới đều phải đính
         // kèm jwt)
