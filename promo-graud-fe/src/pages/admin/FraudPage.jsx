@@ -6,9 +6,10 @@ import { getFraudLogs, getFraudStats } from '../../features/admin/fraud/services
 
 const REASON_FILTERS = [
   { value: '', label: 'Tất cả' },
-  { value: 'multiple_accounts', label: 'Multi-Account' },
-  { value: 'vpn_detected', label: 'VPN Detected' },
-  { value: 'bot_script', label: 'Bot Script' },
+  { value: 'MULTI_ACCOUNT_DEVICE', label: 'Multi-Account' },
+  { value: 'IP_LIMIT_EXCEEDED', label: 'Rate Limit' },
+  { value: 'DEVICE_REUSED', label: 'Device Reused' },
+  { value: 'USER_REUSED', label: 'User Reused' },
 ];
 
 export default function FraudPage() {
@@ -28,11 +29,9 @@ export default function FraudPage() {
     if (reason) params.reason = reason;
     Promise.all([getFraudLogs(params), getFraudStats()])
       .then(([logsRes, statsRes]) => {
-        if (logsRes?.data) {
-          setLogs(logsRes.data.items ?? []);
-          setTotal(logsRes.data.total ?? 0);
-        }
-        if (statsRes?.data) setStats(statsRes.data);
+        setLogs(logsRes?.data ?? []);
+        setTotal(logsRes?.totalItems ?? 0);
+        if (statsRes) setStats(statsRes);
       })
       .finally(() => setLoading(false));
   }, [reason, page]);

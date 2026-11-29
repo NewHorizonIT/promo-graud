@@ -72,47 +72,79 @@ promo-graud/
 
 - Java 21+
 - Node.js 22+
-- Docker & Docker Compose
+- Docker & Docker Compose v2
 
-### 1. Clone và cấu hình env
+### 1. Clone repo
 
 ```bash
 git clone https://github.com/NewHorizonIT/promo-graud.git
 cd promo-graud
+```
 
-# Điền các giá trị vào .env
+### 2. Cấu hình env
+
+```bash
 cp .env.example .env
-
-# Điền VITE_API_BASE vào frontend env
 cp promo-graud-fe/.env.example promo-graud-fe/.env.local
 ```
 
-### 2. Khởi động PostgreSQL + Redis
+Mở `.env` và điền các giá trị PostgreSQL/Redis cho Docker Compose. Giá trị tối thiểu để chạy local:
+
+```env
+POSTGRES_USER=root
+POSTGRES_PASSWORD=123456
+POSTGRES_DB=promo_graud_db
+POSTGRES_PORT=5431
+
+REDIS_HOST=localhost
+REDIS_PORT=6378
+
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5431/promo_graud_db
+SPRING_DATASOURCE_USERNAME=root
+SPRING_DATASOURCE_PASSWORD=123456
+
+BACKEND_PORT=8080
+```
+
+> Phần còn lại (JWT, CORS, admin account...) đã có default trong `application-dev.yaml` — không cần điền để chạy local.
+
+File `promo-graud-fe/.env.local` đã có sẵn giá trị mặc định, không cần sửa khi chạy local:
+
+```env
+VITE_API_BASE=http://localhost:8080/api/v1
+VITE_WS_URL=ws://localhost:8080/ws
+```
+
+### 3. Khởi động PostgreSQL + Redis
 
 ```bash
 make up
 ```
 
-### 3. Chạy backend
+Kiểm tra containers đã healthy:
+
+```bash
+make logs
+```
+
+### 4. Chạy backend
 
 ```bash
 make be-run
-# Flyway tự chạy migration, Swagger UI: http://localhost:8080/swagger-ui.html
 ```
 
-### 4. Chạy frontend
+Flyway tự chạy migration khi khởi động. Swagger UI: `http://localhost:8080/swagger-ui.html`
+
+Tài khoản admin mặc định: `admin` / `123456`
+
+### 5. Chạy frontend
 
 ```bash
-make fe-install
+make fe-install   # chỉ cần chạy 1 lần hoặc khi thay đổi package.json
 make fe-dev
-# http://localhost:5173
 ```
 
-Hoặc chạy cả hai cùng lúc:
-
-```bash
-make dev
-```
+Truy cập: `http://localhost:5173`
 
 ---
 
@@ -122,13 +154,17 @@ make dev
 |---------|-------|
 | `make up` | Khởi động Docker (PostgreSQL + Redis) |
 | `make down` | Dừng Docker |
-| `make be-run` | Chạy backend (dev mode) |
+| `make logs` | Xem log Docker containers |
+| `make be-run` | Chạy backend (dev profile) |
 | `make be-test` | Chạy unit tests |
 | `make be-build` | Build JAR (skip tests) |
+| `make be-validate` | Chạy Checkstyle |
+| `make fe-install` | Cài Node dependencies |
 | `make fe-dev` | Chạy frontend dev server |
 | `make fe-build` | Build frontend production |
 | `make fe-lint` | Chạy ESLint |
-| `make dev` | `make up` + `make be-run` |
+| `make fe-format` | Format code với Prettier |
+| `make dev` | `make up` + `make be-run` (backend only) |
 
 ---
 
@@ -136,32 +172,42 @@ make dev
 
 ### Backend (`.env`)
 
+Các biến **bắt buộc** (không có default):
+
 | Biến | Mô tả |
 |------|-------|
-| `SPRING_DATASOURCE_URL` | JDBC URL PostgreSQL |
-| `SPRING_DATASOURCE_USERNAME` | DB username |
-| `SPRING_DATASOURCE_PASSWORD` | DB password |
-| `REDIS_URL` | Upstash Redis URL (`rediss://...`) — prod; hoặc dùng `REDIS_HOST` + `REDIS_PORT` cho local |
-| `JWT_SECRET` | Secret ký JWT (≥ 64 bytes, base64) |
-| `JWT_REFRESH_SECRET` | Secret ký refresh token |
-| `JWT_VALID_DURATION` | Thời hạn access token (giây, default: 3600) |
-| `JWT_REFRESH_DURATION` | Thời hạn refresh token (giây, default: 72000) |
-| `CORS_ALLOWED_ORIGINS` | URL frontend, cách nhau bởi dấu phẩy |
-| `ADMIN_USERNAME` | Tài khoản admin khởi tạo |
-| `ADMIN_PASSWORD` | Mật khẩu admin |
-| `ADMIN_EMAIL` | Email admin |
+| `POSTGRES_USER` | PostgreSQL username (dùng bởi Docker Compose) |
+| `POSTGRES_PASSWORD` | PostgreSQL password |
+| `POSTGRES_DB` | Tên database |
+| `POSTGRES_PORT` | Port expose ra host (ví dụ `5431`) |
+| `REDIS_PORT` | Port Redis expose ra host (ví dụ `6378`) |
+| `SPRING_DATASOURCE_URL` | JDBC URL, ví dụ `jdbc:postgresql://localhost:5431/promo_graud_db` |
+| `SPRING_DATASOURCE_USERNAME` | Phải khớp với `POSTGRES_USER` |
+| `SPRING_DATASOURCE_PASSWORD` | Phải khớp với `POSTGRES_PASSWORD` |
 
-Sinh JWT secret:
+Các biến **tùy chọn** (đã có default trong `application-dev.yaml`):
 
-```bash
-openssl rand -base64 64
-```
+| Biến | Default | Mô tả |
+|------|---------|-------|
+| `BACKEND_PORT` | `8080` | Port backend |
+| `REDIS_HOST` | `localhost` | Redis host |
+| `ADMIN_USERNAME` | `admin` | Tài khoản admin khởi tạo |
+| `ADMIN_PASSWORD` | `123456` | Mật khẩu admin |
+| `ADMIN_EMAIL` | — | Email admin |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | Origins được phép |
+| `EMAIL_NAME` | — | Gmail SMTP username |
+| `PASSWORD` | — | Gmail SMTP app password |
+| `RESEND_API_KEY` | — | Resend API key (thay thế SMTP) |
+| `WEBHOOK_URL` | — | Discord webhook URL |
+
+> Trên production (Railway), tất cả biến trên đều cần được set đầy đủ qua Railway environment.
 
 ### Frontend (`promo-graud-fe/.env.local`)
 
-| Biến | Mô tả |
-|------|-------|
-| `VITE_API_BASE` | URL backend API, ví dụ `https://api.example.com/api/v1` |
+| Biến | Default (local) | Mô tả |
+|------|-----------------|-------|
+| `VITE_API_BASE` | `http://localhost:8080/api/v1` | URL backend REST API |
+| `VITE_WS_URL` | `ws://localhost:8080/ws` | URL WebSocket (notification) |
 
 ---
 

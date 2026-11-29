@@ -7,6 +7,7 @@ import {
   Package,
   User,
   MailClock,
+  ShieldAlert,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/users', label: 'Users', icon: User },
   { to: '/admin/distributions', label: 'DistributionsLog', icon: MailClock },
+  { to: '/admin/fraud', label: 'Fraud Logs', icon: ShieldAlert },
 ];
 
 export default function AdminSidebar() {

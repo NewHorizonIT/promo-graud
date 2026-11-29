@@ -34,6 +34,7 @@ import PaymentResultPage from '../pages/PaymentResultPage';
 import DistributionPage from '../pages/admin/DistributionPage';
 import DistributionLogDetailPage from '../pages/admin/DistributionLogDetailPage';
 import DistributeVoucherPage from '../pages/admin/DistributeVoucherPage';
+import FraudPage from '../pages/admin/FraudPage';
 
 export default function AppRoutes() {
   return (
@@ -117,6 +118,7 @@ export default function AppRoutes() {
         <Route path="user-types" element={<UserTypesPage />} />
         <Route path="distributions" element={<DistributionPage />} />
         <Route path="distributions/:id" element={<DistributionLogDetailPage />} />
+        <Route path="fraud" element={<FraudPage />} />
       </Route>
     </Routes>
   );
