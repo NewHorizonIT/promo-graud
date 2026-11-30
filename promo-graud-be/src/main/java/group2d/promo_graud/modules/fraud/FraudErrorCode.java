@@ -27,6 +27,7 @@ public enum FraudErrorCode implements BaseErrorCode {
             case DEVICE_REUSED -> DEVICE_REUSED;
             case MULTI_ACCOUNT_DEVICE -> MULTI_ACCOUNT_DEVICE;
             case IP_LIMIT_EXCEEDED -> IP_LIMIT_EXCEEDED;
+            default -> throw new IllegalArgumentException("Unsupported fraud reason: " + reason);
         };
     }
 }

@@ -64,9 +64,6 @@
 /* ─── Dark mode (toggled via html.dark class) ────────── */
 html.dark {
   color-scheme: dark;
-}
-
-html.dark :root {
   --primary: #c084fc;
   --primary-hover: #b06fe6;
   --surface: #16171d;
