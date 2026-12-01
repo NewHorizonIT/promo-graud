@@ -51,10 +51,10 @@ BASE_URL    = "http://localhost:8080/api/v1"   # ĐỔI thành Railway prod URL 
 # VD: BASE_URL = "https://promo-graud-be-production.up.railway.app/api/v1"
 # QUAN TRỌNG: Dùng Railway prod (rate-limit=200) — KHÔNG dùng localhost ở đây
 
-TEST_USER   = "horizon"       # username tài khoản thường (đã nhận voucher)
-TEST_PASS   = "123456"
+TEST_USER   = "anhquan"       # username tài khoản thường (đã nhận voucher)
+TEST_PASS   = "1234567"
 
-VOUCHER_ID  = 0               # ← QUAN TRỌNG: ID voucher qty=5, limitClient=100
+VOUCHER_ID  = 1017               # ← QUAN TRỌNG: ID voucher qty=5, limitClient=100
 PRODUCT_ID  = 1               # bất kỳ sản phẩm đang ACTIVE
 
 TOTAL_REQS  = 100             # số request bắn đồng thời

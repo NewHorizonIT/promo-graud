@@ -35,9 +35,15 @@ export async function getMyVouchers({ page = 0, limit = 10 } = {}) {
 }
 
 // rules endpoint trả thẳng PaginatedResponse, không bọc trong ApiResponse
-export async function getRules({ pageSize = 100 } = {}) {
+// Không filter status để lấy được rule của voucher cũ dù rule đã hết hạn
+export async function getRules({ pageSize = 200 } = {}) {
   const { data } = await axiosInstance.get('/rules', {
-    params: { status: 'ACTIVE', pageSize },
+    params: { pageSize },
   });
   return data;
+}
+
+export async function getRuleById(id) {
+  const { data } = await axiosInstance.get(`/rules/${id}`);
+  return data.result;
 }

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Search, Eye, ChevronDown, X, Trash2 } from 'lucide-react';
+import { Search, Eye, Trash2 } from 'lucide-react';
 import {
   useAdminOrders,
   useAdminOrder,
@@ -21,48 +21,45 @@ const STATUS_FILTERS = [
   { value: 'CANCELLED', label: 'Đã hủy' },
 ];
 
+const STATUS_LABEL = {
+  SUCCESS: 'Thành công',
+  PENDING: 'Đang xử lý',
+  CANCELLED: 'Đã hủy',
+  FAILED: 'Thất bại',
+};
+
+const SELECT_STYLE = {
+  SUCCESS: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  PENDING: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
+  CANCELLED: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+  FAILED: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+};
+
 function StatusCell({ order }) {
-  const [editing, setEditing] = useState(false);
   const { options, change, isPending } = useOrderStatusChange(order);
 
   if (options.length === 0) return <StatusBadge status={order.status} />;
 
-  if (!editing) {
-    return (
-      <button
-        type="button"
-        onClick={() => setEditing(true)}
-        title="Bấm để đổi trạng thái"
-        className="inline-flex items-center gap-1 cursor-pointer group"
-      >
-        <StatusBadge status={order.status} />
-        <ChevronDown size={13} className="text-text-muted group-hover:text-text-primary" />
-      </button>
-    );
-  }
-
   return (
-    <div className="inline-flex items-center gap-1.5">
+    <select
+      key={order.status}
+      disabled={isPending}
+      defaultValue={order.status}
+      onChange={(e) => {
+        const val = e.target.value;
+        if (val !== order.status) change(val);
+      }}
+      className={`text-xs font-semibold rounded-full px-2.5 py-0.5 border border-transparent cursor-pointer disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-primary/30 ${SELECT_STYLE[order.status] ?? 'bg-surface-muted text-text-secondary'}`}
+    >
+      <option value={order.status} disabled>
+        {STATUS_LABEL[order.status] ?? order.status}
+      </option>
       {options.map((s) => (
-        <button
-          key={s}
-          type="button"
-          disabled={isPending}
-          onClick={() => change(s, () => setEditing(false))}
-          className="cursor-pointer disabled:opacity-50"
-        >
-          <StatusBadge status={s} />
-        </button>
+        <option key={s} value={s}>
+          {STATUS_LABEL[s] ?? s}
+        </option>
       ))}
-      <button
-        type="button"
-        onClick={() => setEditing(false)}
-        aria-label="Đóng"
-        className="p-0.5 text-text-muted hover:text-text-primary cursor-pointer"
-      >
-        <X size={13} />
-      </button>
-    </div>
+    </select>
   );
 }
 
@@ -183,26 +180,6 @@ export default function OrdersPage() {
     });
   };
 
-  // --- HÀM MỞ MODAL THAY ĐỔI TRẠNG THÁI ---
-  const handleRequestStatusChange = (order, newStatus, executeChange) => {
-    setModalState({
-      isOpen: true,
-      title: 'Xác nhận đổi trạng thái',
-      message: `Bạn có chắc chắn muốn chuyển trạng thái đơn hàng #${order.id} thành "${newStatus}"?`,
-      confirmLabel: 'Xác nhận',
-      isPending: false,
-      onConfirm: async () => {
-        setModalState((prev) => ({ ...prev, isPending: true }));
-        try {
-          // Gọi hàm `change()` được truyền từ StatusCell
-          await executeChange();
-        } finally {
-          closeModal();
-        }
-      },
-    });
-  };
-
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -285,7 +262,7 @@ export default function OrdersPage() {
                       <td className="py-3 px-4 font-medium text-text-primary">#{o.id}</td>
                       <td className="py-3 px-4 text-text-secondary">{o.user?.username ?? '—'}</td>
                       <td className="py-3 px-4">
-                        <StatusCell order={o} onStatusChangeRequest={handleRequestStatusChange} />
+                        <StatusCell order={o} />
                       </td>
                       <td className="py-3 px-4 text-text-secondary">
                         {formatCurrency(o.totalPrice)}

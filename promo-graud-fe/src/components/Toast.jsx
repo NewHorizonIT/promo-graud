@@ -17,12 +17,12 @@ export default function Toast({ toast, onClose }) {
   const isWarning = toast.type === 'warning';
 
   const bgBorderClass = isSuccess
-    ? 'bg-white border-green-500/30 text-green-700'
+    ? 'bg-surface border-green-500/30'
     : isError
-      ? 'bg-white border-red-500/30 text-red-600'
+      ? 'bg-surface border-red-500/30'
       : isWarning
-        ? 'bg-white border-amber-500/30 text-amber-700'
-        : 'bg-white border-border text-text-primary';
+        ? 'bg-surface border-amber-500/30'
+        : 'bg-surface border-border';
 
   const IconComponent = isSuccess
     ? CheckCircle2

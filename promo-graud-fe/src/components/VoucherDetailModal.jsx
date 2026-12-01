@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { X, Tag, ShoppingCart, Users, Zap, TrendingUp, Gift } from 'lucide-react';
 import { formatCurrency, formatDiscountFull } from '../utils/format';
+import { getRuleById } from '../features/user/vouchers/services/voucherCollectionService';
 
 const RULE_TYPE_META = {
   PERCENTAGE: {
@@ -27,6 +29,7 @@ const RULE_TYPE_META = {
 
 const AUDIENCE_LABEL = {
   ALL: 'Tất cả người dùng',
+  NORMAL: 'Người dùng thường',
   VIP: 'Khách VIP',
   NEW_USER: 'Người dùng mới',
 };
@@ -54,7 +57,16 @@ function InfoRow({ label, value, highlight = false }) {
   );
 }
 
-export default function VoucherDetailModal({ voucher, rule, onClose }) {
+export default function VoucherDetailModal({ voucher, rule: ruleProp, onClose }) {
+  const { data: fetchedRule } = useQuery({
+    queryKey: ['rule', voucher?.ruleId],
+    queryFn: () => getRuleById(voucher.ruleId),
+    enabled: !ruleProp && !!voucher?.ruleId,
+    staleTime: 1000 * 60 * 10,
+  });
+
+  const rule = ruleProp ?? fetchedRule;
+
   useEffect(() => {
     const handler = (e) => {
       if (e.key === 'Escape') onClose();
@@ -125,7 +137,13 @@ export default function VoucherDetailModal({ voucher, rule, onClose }) {
           />
           <InfoRow
             label="Giảm tối đa"
-            value={rule?.maxDiscountValue > 0 ? formatCurrency(rule.maxDiscountValue) : null}
+            value={
+              rule !== undefined
+                ? rule?.maxDiscountValue > 0
+                  ? formatCurrency(rule.maxDiscountValue)
+                  : 'Không giới hạn'
+                : null
+            }
           />
           <InfoRow
             label="Đối tượng"

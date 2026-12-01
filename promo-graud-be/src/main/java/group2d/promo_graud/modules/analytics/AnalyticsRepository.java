@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -20,7 +19,7 @@ import group2d.promo_graud.modules.orders.OrderStatus;
 public interface AnalyticsRepository extends Repository<Campaign, Integer> {
 
     @Query("SELECT c FROM Campaign c WHERE c.id = :id AND c.isDeleted = false")
-    Optional<Campaign> findActiveCampaignById(@Param("id") Integer id);
+    Optional<Campaign> findNonDeletedCampaignById(@Param("id") Integer id);
 
     @Query("SELECT COUNT(c) FROM Campaign c WHERE c.isDeleted = false")
     long countTotalCampaigns();
@@ -107,22 +106,28 @@ public interface AnalyticsRepository extends Repository<Campaign, Integer> {
             @Param("id") Integer campaignId, @Param("status") OrderStatus status);
 
     @Query(
-            """
-            SELECT vr.user.id       AS userId,
-                   vr.user.username AS username,
-                   COUNT(vr)        AS redemptionCount,
-                   COALESCE(SUM(o.finalPrice), 0) AS totalSpent
-            FROM VoucherRedemption vr
-            JOIN vr.order o
-            JOIN vr.voucher v JOIN v.ruleCampaign rc
-            WHERE rc.campaign.id = :id AND vr.statusOfOrder = :status
-            GROUP BY vr.user.id, vr.user.username
-            ORDER BY COUNT(vr) DESC
-            """)
+            value =
+                    """
+            SELECT vr.user_id        AS userId,
+                   u.username        AS username,
+                   COUNT(vr.id)      AS redemptionCount,
+                   COALESCE(SUM(o.final_price), 0) AS totalSpent
+            FROM voucher_redemption vr
+            JOIN "order" o        ON vr.order_id   = o.id
+            JOIN voucher v        ON vr.voucher_id = v.id
+            JOIN rule_campaign rc ON v.rule_id     = rc.id
+            JOIN "user" u         ON vr.user_id    = u.id
+            WHERE rc.campaign_id     = :id
+              AND vr.status_of_order = :status
+            GROUP BY vr.user_id, u.username
+            ORDER BY COUNT(vr.id) DESC
+            LIMIT :limit
+            """,
+            nativeQuery = true)
     List<TopUserProjection> getTopUsers(
             @Param("id") Integer campaignId,
-            @Param("status") OrderStatus status,
-            Pageable pageable);
+            @Param("status") String status,
+            @Param("limit") int limit);
 
     @Query(
             """
@@ -148,7 +153,7 @@ public interface AnalyticsRepository extends Repository<Campaign, Integer> {
             JOIN voucher v        ON vr.voucher_id = v.id
             JOIN rule_campaign rc ON v.rule_id     = rc.id
             WHERE rc.campaign_id     = :campaignId
-              AND vr.status_of_order = 'SUCCESS'
+              AND vr.status_of_order = :status
               AND o.created_at BETWEEN :from AND :to
             GROUP BY 1
             ORDER BY 1
@@ -158,5 +163,6 @@ public interface AnalyticsRepository extends Repository<Campaign, Integer> {
             @Param("campaignId") Integer campaignId,
             @Param("from") LocalDateTime from,
             @Param("to") LocalDateTime to,
-            @Param("interval") String interval);
+            @Param("interval") String interval,
+            @Param("status") String status);
 }
