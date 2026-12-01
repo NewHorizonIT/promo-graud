@@ -8,8 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
@@ -35,7 +34,7 @@ public class AnalyticsService {
 
     private final AnalyticsRepository analyticsRepository;
 
-    @Cacheable("analytics:overview")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public OverviewStatsResponse getOverview() {
         return OverviewStatsResponse.builder()
                 .totalCampaigns(analyticsRepository.countTotalCampaigns())
@@ -48,7 +47,7 @@ public class AnalyticsService {
                 .build();
     }
 
-    @Cacheable(value = "analytics:campaign-stats", key = "#campaignId")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public CampaignStatsResponse getCampaignStats(Integer campaignId) {
         findCampaignOrThrow(campaignId);
 
@@ -77,9 +76,7 @@ public class AnalyticsService {
                 .build();
     }
 
-    @Cacheable(
-            value = "analytics:timeline",
-            key = "#campaignId + ':' + #from + ':' + #to + ':' + #interval")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public List<TimelinePointResponse> getTimeline(
             Integer campaignId, LocalDateTime from, LocalDateTime to, String interval) {
 
@@ -93,7 +90,8 @@ public class AnalyticsService {
         }
 
         return analyticsRepository
-                .getTimeline(campaignId, resolvedFrom, resolvedTo, interval)
+                .getTimeline(
+                        campaignId, resolvedFrom, resolvedTo, interval, OrderStatus.SUCCESS.name())
                 .stream()
                 .map(
                         row ->
@@ -111,7 +109,7 @@ public class AnalyticsService {
                 .toList();
     }
 
-    @Cacheable(value = "analytics:rule-breakdown", key = "#campaignId")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public List<RuleBreakdownResponse> getRuleBreakdown(Integer campaignId) {
         findCampaignOrThrow(campaignId);
 
@@ -128,12 +126,12 @@ public class AnalyticsService {
                 .toList();
     }
 
-    @Cacheable(value = "analytics:top-users", key = "#campaignId + ':' + #limit")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public List<TopUserResponse> getTopUsers(Integer campaignId, int limit) {
         findCampaignOrThrow(campaignId);
 
         return analyticsRepository
-                .getTopUsers(campaignId, OrderStatus.SUCCESS, PageRequest.of(0, limit))
+                .getTopUsers(campaignId, OrderStatus.SUCCESS.name(), limit)
                 .stream()
                 .map(
                         p ->
@@ -146,9 +144,7 @@ public class AnalyticsService {
                 .toList();
     }
 
-    @Cacheable(
-            value = "analytics:voucher-utilization",
-            key = "#campaignId + ':' + #sortBy + ':' + #sortDir")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public List<VoucherUtilizationResponse> getVoucherUtilization(
             Integer campaignId, String sortBy, String sortDir) {
         findCampaignOrThrow(campaignId);
@@ -196,7 +192,7 @@ public class AnalyticsService {
 
     private Campaign findCampaignOrThrow(Integer id) {
         return analyticsRepository
-                .findActiveCampaignById(id)
+                .findNonDeletedCampaignById(id)
                 .orElseThrow(() -> new AppException(CampaignErrorCode.CAMPAIGN_NOT_FOUND));
     }
 
