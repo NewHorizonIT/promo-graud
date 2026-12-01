@@ -28,6 +28,8 @@ import time
 import requests
 
 # ── CONFIG ────────────────────────────────────────────────────────────────────
+# QUAN TRỌNG: Script này chạy trên LOCAL DEV (rate-limit = 5 req/60s)
+# KHÔNG dùng Railway prod URL ở đây — prod đã raise rate-limit lên 200 cho demo Redis Lock
 BASE_URL    = "http://localhost:8080/api/v1"
 
 # User dùng để test (phải tồn tại trong DB)

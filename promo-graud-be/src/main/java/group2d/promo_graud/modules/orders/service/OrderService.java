@@ -289,12 +289,12 @@ public class OrderService {
     }
 
     // Kiểm tra voucher loại UNIQUE có dùng được không
-    // voucher phải ACTIVE -> userVoucher chưa USED
+    // voucher phải ALLOCATED -> userVoucher chưa USED
     public void validateUniqueVoucher(Voucher voucher, UserVoucher userVoucher) {
         if (userVoucher.getStatus().equals(UserVoucherStatus.USED)) {
             throw new AppException(UserVoucherErrorCode.USER_VOUCHER_ALREADY_USED);
         }
-        if (!voucher.getStatus().equals(VoucherStatus.ACTIVE)) {
+        if (!voucher.getStatus().equals(VoucherStatus.ALLOCATED)) {
             throw new AppException(VoucherErrorCode.INVALID_STATUS);
         }
     }
@@ -476,7 +476,7 @@ public class OrderService {
                         }
 
                         if (voucher.getType().equals(VoucherType.UNIQUE)) {
-                            voucher.setStatus(VoucherStatus.ACTIVE);
+                            voucher.setStatus(VoucherStatus.ALLOCATED);
                         } else {
                             voucher.setQuantityRemain(voucher.getQuantityRemain() + 1);
                             voucher.setStatus(VoucherStatus.ACTIVE);

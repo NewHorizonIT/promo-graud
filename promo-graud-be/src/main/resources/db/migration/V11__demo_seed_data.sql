@@ -99,15 +99,17 @@ VALUES
 (8,  'TIERED100',  'GENERIC', 8, 500,  463, 2, 'EMAIL',   'ACTIVE'),
 
 -- Unique vouchers cho Flash Sale 11.11 (giao cho user cụ thể)
-(9,  'FLASH-U001', 'UNIQUE',  4, 1, 1, 1, 'EMAIL', 'ACTIVE'),
-(10, 'FLASH-U002', 'UNIQUE',  4, 1, 0, 1, 'EMAIL', 'USED'),
-(11, 'FLASH-U003', 'UNIQUE',  4, 1, 1, 1, 'EMAIL', 'ACTIVE'),
-(12, 'FLASH-U004', 'UNIQUE',  4, 1, 1, 1, 'EMAIL', 'ACTIVE'),
-(13, 'FLASH-U005', 'UNIQUE',  4, 1, 1, 1, 'EMAIL', 'ACTIVE'),
+-- ALLOCATED = đã phân phối cho user, chưa dùng
+-- DISABLED  = đã redeem (consumeVoucher sets DISABLED, không phải USED)
+(9,  'FLASH-U001', 'UNIQUE',  4, 1, 1, 1, 'EMAIL', 'ALLOCATED'),
+(10, 'FLASH-U002', 'UNIQUE',  4, 1, 0, 1, 'EMAIL', 'DISABLED'),
+(11, 'FLASH-U003', 'UNIQUE',  4, 1, 1, 1, 'EMAIL', 'ALLOCATED'),
+(12, 'FLASH-U004', 'UNIQUE',  4, 1, 1, 1, 'EMAIL', 'ALLOCATED'),
+(13, 'FLASH-U005', 'UNIQUE',  4, 1, 1, 1, 'EMAIL', 'ALLOCATED'),
 
 -- Unique vouchers cho VIP campaign
-(14, 'VIP-U001',   'UNIQUE',  6, 1, 0, 1, 'EMAIL', 'USED'),
-(15, 'VIP-U002',   'UNIQUE',  6, 1, 1, 1, 'EMAIL', 'ACTIVE')
+(14, 'VIP-U001',   'UNIQUE',  6, 1, 0, 1, 'EMAIL', 'DISABLED'),
+(15, 'VIP-U002',   'UNIQUE',  6, 1, 1, 1, 'EMAIL', 'ALLOCATED')
 ON CONFLICT (id) DO NOTHING;
 
 -- ══════════════════════════════════════════════════════════════════════
@@ -169,72 +171,72 @@ VALUES
 -- Rule 3: PERCENTAGE 15% max 80k, min 300k
 (1,  2,  450000.00, 382500.00, 3,  'SUCCESS', 'COD',   'PAID', NOW() - INTERVAL '28 days'),
 (2,  3,  700000.00, 620000.00, 3,  'SUCCESS', 'COD',   'PAID', NOW() - INTERVAL '27 days'),
-(3,  4,  350000.00, 297500.00, 3,  'SUCCESS', 'VNPAY', 'PAID', NOW() - INTERVAL '26 days'),
+(3,  4,  350000.00, 297500.00, 3,  'SUCCESS', 'VNP', 'PAID', NOW() - INTERVAL '26 days'),
 (4,  5,  580000.00, 500000.00, 3,  'SUCCESS', 'COD',   'PAID', NOW() - INTERVAL '25 days'),
 (5,  6, 1500000.00,1500000.00, NULL,'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '25 days'),
 
 -- ── Tuần 2 (15-24 ngày trước) ───────────────────────────────────────
 -- Rule 1: PROMO20K — PERCENTAGE 20% max 100k, min 500k
 (6,  7,  400000.00, 400000.00, NULL,'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '22 days'),
-(7,  2, 1850000.00,1750000.00, 1,  'SUCCESS', 'VNPAY', 'PAID', NOW() - INTERVAL '21 days'),
+(7,  2, 1850000.00,1750000.00, 1,  'SUCCESS', 'VNP', 'PAID', NOW() - INTERVAL '21 days'),
 (8,  8,  430000.00, 430000.00, NULL,'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '20 days'),
 (9,  9,  600000.00, 500000.00, 1,  'SUCCESS', 'COD',   'PAID', NOW() - INTERVAL '19 days'),
 -- Rule 8: TIERED (950k → ≥500k → giảm 70k)
-(10, 10, 950000.00, 880000.00, 8,  'SUCCESS', 'VNPAY', 'PAID', NOW() - INTERVAL '18 days'),
+(10, 10, 950000.00, 880000.00, 8,  'SUCCESS', 'VNP', 'PAID', NOW() - INTERVAL '18 days'),
 -- Rule 8: TIERED (1750k → ≥1M → giảm 200k)
 (11, 4, 1750000.00,1550000.00, 8,  'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '17 days'),
 -- Rule 7: BUY_X_GET_Y (tặng vớ 100k)
 (12, 5,  750000.00, 650000.00, 7,  'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '16 days'),
 (13, 11, 450000.00, 450000.00, NULL,'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '15 days'),
-(14, 12,2250000.00,2150000.00, 7,  'SUCCESS', 'VNPAY', 'PAID', NOW() - INTERVAL '15 days'),
+(14, 12,2250000.00,2150000.00, 7,  'SUCCESS', 'VNP', 'PAID', NOW() - INTERVAL '15 days'),
 
 -- ── Tuần 3 (7-14 ngày trước) ────────────────────────────────────────
 -- Rule 6: VIPGOLD200 — FIXED 200k min 1M
-(15, 2, 2150000.00,1950000.00, 6,  'SUCCESS', 'VNPAY', 'PAID', NOW() - INTERVAL '13 days'),
+(15, 2, 2150000.00,1950000.00, 6,  'SUCCESS', 'VNP', 'PAID', NOW() - INTERVAL '13 days'),
 (16, 3,  500000.00, 500000.00, NULL,'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '12 days'),
 -- Rule 2: GIAM50K — FIXED 50k min 200k
 (17, 4,  550000.00, 500000.00, 2,  'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '12 days'),
 -- Rule 8: TIERED (2050k → ≥2M → giảm 500k)
-(18, 6, 2050000.00,1550000.00, 8,  'SUCCESS', 'VNPAY', 'PAID', NOW() - INTERVAL '11 days'),
+(18, 6, 2050000.00,1550000.00, 8,  'SUCCESS', 'VNP', 'PAID', NOW() - INTERVAL '11 days'),
 (19, 7,  450000.00, 450000.00, NULL,'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '10 days'),
 -- Rule 7: BUY_X_GET_Y
 (20, 8,  700000.00, 600000.00, 7,  'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '10 days'),
 -- Rule 6: VIP
-(21, 9, 2300000.00,2100000.00, 6,  'SUCCESS', 'VNPAY', 'PAID', NOW() - INTERVAL '9 days'),
+(21, 9, 2300000.00,2100000.00, 6,  'SUCCESS', 'VNP', 'PAID', NOW() - INTERVAL '9 days'),
 -- Rule 2: GIAM50K
 (22, 10, 250000.00, 200000.00, 2,  'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '8 days'),
 -- Rule 8: TIERED (630k → ≥500k → giảm 70k)
 (23, 13, 630000.00, 560000.00, 8,  'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '8 days'),
 -- Rule 7: BUY_X_GET_Y
-(24, 14,1100000.00,1000000.00, 7,  'SUCCESS', 'VNPAY', 'PAID', NOW() - INTERVAL '7 days'),
+(24, 14,1100000.00,1000000.00, 7,  'SUCCESS', 'VNP', 'PAID', NOW() - INTERVAL '7 days'),
 
 -- ── Tuần 4 (2-6 ngày trước): Flash Sale bắt đầu! ────────────────────
 -- Rule 4: FLASH_SALE 30% max 300k
 (25, 4,  450000.00, 315000.00, 4,  'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '5 days'),
-(26, 5,  700000.00, 490000.00, 4,  'SUCCESS', 'VNPAY', 'PAID', NOW() - INTERVAL '5 days'),
+(26, 5,  700000.00, 490000.00, 4,  'SUCCESS', 'VNP', 'PAID', NOW() - INTERVAL '5 days'),
 (27, 6,  550000.00, 385000.00, 4,  'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '4 days'),
-(28, 7, 1600000.00,1300000.00, 4,  'SUCCESS', 'VNPAY', 'PAID', NOW() - INTERVAL '4 days'),
+(28, 7, 1600000.00,1300000.00, 4,  'SUCCESS', 'VNP', 'PAID', NOW() - INTERVAL '4 days'),
 (29, 8,  300000.00, 300000.00, NULL,'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '3 days'),
 -- Rule 6: VIP
-(30, 9, 2200000.00,2000000.00, 6,  'SUCCESS', 'VNPAY', 'PAID', NOW() - INTERVAL '3 days'),
+(30, 9, 2200000.00,2000000.00, 6,  'SUCCESS', 'VNP', 'PAID', NOW() - INTERVAL '3 days'),
 -- Rule 8: TIERED (750k → ≥500k → giảm 70k)
 (31, 10, 750000.00, 680000.00, 8,  'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '3 days'),
 -- Rule 4: FLASH_SALE
 (32, 15, 850000.00, 595000.00, 4,  'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '2 days'),
 -- Rule 8: TIERED (1200k → ≥1M → giảm 200k)
-(33, 16,1200000.00,1000000.00, 8,  'SUCCESS', 'VNPAY', 'PAID', NOW() - INTERVAL '2 days'),
+(33, 16,1200000.00,1000000.00, 8,  'SUCCESS', 'VNP', 'PAID', NOW() - INTERVAL '2 days'),
 -- Rule 4: FLASH_SALE
 (34, 2,  450000.00, 315000.00, 4,  'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '2 days'),
 
 -- ── 24 giờ gần nhất: đang nóng bỏng ────────────────────────────────
 (35, 3,  700000.00, 490000.00, 4,  'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '20 hours'),
 -- Rule 4: FLASH_SALE 1500k → giảm 300k (max)
-(36, 4, 1500000.00,1200000.00, 4,  'SUCCESS', 'VNPAY', 'PAID', NOW() - INTERVAL '15 hours'),
+(36, 4, 1500000.00,1200000.00, 4,  'SUCCESS', 'VNP', 'PAID', NOW() - INTERVAL '15 hours'),
 (37, 17, 350000.00, 350000.00, NULL,'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '10 hours'),
 -- Rule 8: TIERED (850k → ≥500k → giảm 70k)
 (38, 18, 850000.00, 780000.00, 8,  'SUCCESS', 'COD',  'PAID', NOW() - INTERVAL '6 hours'),
 -- Rule 6: VIP
-(39, 5, 2200000.00,2000000.00, 6,  'SUCCESS', 'VNPAY', 'PAID', NOW() - INTERVAL '3 hours'),
+(39, 5, 2200000.00,2000000.00, 6,  'SUCCESS', 'VNP', 'PAID', NOW() - INTERVAL '3 hours'),
 -- PENDING — đang chờ xử lý (kịch bản demo race condition)
 (40, 7,  300000.00, 300000.00, 4,  'PENDING', 'COD',  'UNPAID', NOW() - INTERVAL '30 minutes')
 ON CONFLICT (id) DO NOTHING;
