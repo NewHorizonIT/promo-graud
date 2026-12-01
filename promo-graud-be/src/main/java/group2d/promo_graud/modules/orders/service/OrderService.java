@@ -544,6 +544,15 @@ public class OrderService {
                 orderRepository
                         .findById(id)
                         .orElseThrow(() -> new AppException(OrderErrorCode.ORDER_NOT_EXISTS));
+        // Sync VoucherRedemption.statusOfOrder to match the new order status
+        voucherRedemptionRepository
+                .findByOrderId(id)
+                .ifPresent(
+                        vr -> {
+                            vr.setStatusOfOrder(target);
+                            voucherRedemptionRepository.save(vr);
+                        });
+
         if (target == OrderStatus.CANCELLED) {
             releaseVoucher(fresh);
             notificationService.createForUsers(
@@ -554,7 +563,6 @@ public class OrderService {
                     fresh.getId());
         }
         if (target == OrderStatus.SUCCESS) {
-
             notificationService.createForUsers(
                     List.of(fresh.getUser().getId()),
                     NotificationEnum.ORDER_UPDATED,

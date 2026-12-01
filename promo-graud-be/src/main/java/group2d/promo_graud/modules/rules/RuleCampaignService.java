@@ -35,6 +35,15 @@ public class RuleCampaignService {
     final RuleCampaignRepository ruleRepository;
     final CampaignRepository campaignRepository;
 
+    // ---------------------- Lấy 1 rule theo ID ------------------
+    public RuleResponse getById(Integer id) {
+        RuleCampaign rule =
+                ruleRepository
+                        .findById(id)
+                        .orElseThrow(() -> new AppException(RuleCampaignErrorCode.RULE_NOT_EXIST));
+        return RuleResponse.fromEntity(rule);
+    }
+
     // ---------------------- Lấy danh sách ------------------
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public PaginatedResponse<RuleResponse> getAllByFilter(

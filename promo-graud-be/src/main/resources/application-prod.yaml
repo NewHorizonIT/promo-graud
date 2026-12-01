@@ -16,6 +16,8 @@ spring:
   data:
     redis:
       url: ${REDIS_URL}
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
       timeout: 2000ms
 
   mail:
@@ -62,8 +64,8 @@ admin:
 jwt:
   secret: ${JWT_SECRET}
   refresh-secret: ${JWT_REFRESH_SECRET}
-  valid-duration: ${JWT_VALID_DURATION:3600}
-  refresh-duration: ${JWT_REFRESH_DURATION:72000}
+  valid-duration: ${JWT_VALID_DURATION}
+  refresh-duration: ${JWT_REFRESH_DURATION}
 
 jobrunr:
   background-job-server:
@@ -75,8 +77,8 @@ jobrunr:
 
 promo-graud:
   webhook:
-    discord-url: ${WEBHOOK_URL:}
-    secret-key: ${KEY:}
+    discord-url: ${WEBHOOK_URL}
+    secret-key: ${KEY}
 
 voucher:
   batch:
