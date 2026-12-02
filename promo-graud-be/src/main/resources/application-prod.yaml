@@ -16,7 +16,33 @@ spring:
   data:
     redis:
       url: ${REDIS_URL}
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
       timeout: 2000ms
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${EMAIL_NAME:}
+    password: ${PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+apps:
+  mail:
+    gmail:
+      client-id: ${GOOGLE_CLIENT_ID}
+      client-secret: ${GOOGLE_CLIENT_SECRET}
+      refresh-token: ${GOOGLE_REFRESH_TOKEN}
+      sender-email: ${GOOGLE_SENDER_EMAIL}
 
   batch:
     job:
@@ -46,8 +72,8 @@ admin:
 jwt:
   secret: ${JWT_SECRET}
   refresh-secret: ${JWT_REFRESH_SECRET}
-  valid-duration: ${JWT_VALID_DURATION:3600}
-  refresh-duration: ${JWT_REFRESH_DURATION:72000}
+  valid-duration: ${JWT_VALID_DURATION}
+  refresh-duration: ${JWT_REFRESH_DURATION}
 
 jobrunr:
   background-job-server:
@@ -57,7 +83,20 @@ jobrunr:
   dashboard:
     enabled: false
 
+promo-graud:
+  webhook:
+    discord-url: ${WEBHOOK_URL}
+    secret-key: ${KEY}
+
 voucher:
   batch:
     unique-threshold: 50
     chunk-size: 20
+
+fraud:
+  max-redemptions-per-ip-24h: 20
+  max-users-per-device-24h: 3
+
+rate-limit:
+  requests-per-window: 200
+  window-seconds: 60

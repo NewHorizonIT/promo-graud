@@ -2,13 +2,23 @@ import { ShieldAlert, Users, Wifi, Bot } from 'lucide-react';
 
 const REASON_CONFIG = [
   {
-    key: 'multiple_accounts',
+    key: 'MULTI_ACCOUNT_DEVICE',
     label: 'Multi-Account',
     icon: Users,
     className: 'text-amber-600 bg-amber-50',
   },
-  { key: 'vpn_detected', label: 'VPN Detected', icon: Wifi, className: 'text-blue-600 bg-blue-50' },
-  { key: 'bot_script', label: 'Bot Script', icon: Bot, className: 'text-purple-600 bg-purple-50' },
+  {
+    key: 'IP_LIMIT_EXCEEDED',
+    label: 'Rate Limit',
+    icon: Wifi,
+    className: 'text-blue-600 bg-blue-50',
+  },
+  {
+    key: 'DEVICE_REUSED',
+    label: 'Device Reused',
+    icon: Bot,
+    className: 'text-purple-600 bg-purple-50',
+  },
 ];
 
 export default function FraudStatCards({ stats }) {
