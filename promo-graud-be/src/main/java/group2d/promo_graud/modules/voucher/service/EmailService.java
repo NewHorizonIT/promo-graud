@@ -1,22 +1,19 @@
 package group2d.promo_graud.modules.voucher.service;
 
-import jakarta.mail.internet.InternetAddress;
-import jakarta.mail.internet.MimeMessage;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import group2d.promo_graud.modules.voucher.component.distribute.DistributionPayload;
+import group2d.promo_graud.modules.voucher.component.distribute.EmailDeliveryClient;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class EmailService {
+
+    private final EmailDeliveryClient emailDeliveryClient;
 
     private static final String VOUCHER_EMAIL_TEMPLATE =
             """
@@ -146,62 +143,47 @@ public class EmailService {
             </div>
             """;
 
-    private final JavaMailSender mailSender;
-
-    @Value("${spring.mail.username}")
-    private String senderEmail;
-
     public void sendVoucher(DistributionPayload payload) {
         String toEmail = payload.getUserEmail();
 
-        // Bỏ qua gửi SMTP thật cho các tài khoản seed dạng test.
+        // Bỏ qua gửi email thật cho các tài khoản seed dạng test.
         if (toEmail == null || toEmail.trim().toLowerCase().startsWith("test_user")) {
-            log.info("[SKIP SMTP] Bỏ qua email test ảo: {}", toEmail);
+            log.info("[SKIP EMAIL] Bỏ qua email test ảo: {}", toEmail);
             return;
         }
 
         try {
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, false, "UTF-8");
-
-            helper.setFrom(new InternetAddress(senderEmail, "Hệ thống PromoGuard", "UTF-8"));
-
-            helper.setTo(toEmail);
-
-            helper.setSubject(
-                    "🎁 Bạn nhận được Voucher từ chiến dịch: "
-                            + safeText(payload.getCampaignName(), "Ưu đãi đặc biệt"));
-
             int usageLimit = payload.getUsageLimit() != null ? payload.getUsageLimit() : 1;
+
+            String subject =
+                    "🎁 Bạn nhận được Voucher từ chiến dịch: "
+                            + safeText(payload.getCampaignName(), "Ưu đãi đặc biệt");
 
             String htmlContent = buildVoucherEmailContent(payload, usageLimit);
 
-            helper.setText(htmlContent, true);
-            mailSender.send(message);
+            emailDeliveryClient.send(toEmail, subject, htmlContent);
 
-            Thread.sleep(200);
+            log.info("Đã gửi voucher email tới {}", toEmail);
 
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException("Luồng gửi email bị ngắt", e);
         } catch (Exception e) {
             log.error("Lỗi khi gửi email tới {}: {}", toEmail, e.getMessage());
+
             throw new RuntimeException("Gửi email thất bại", e);
         }
     }
 
     private String buildVoucherEmailContent(DistributionPayload payload, int usageLimit) {
-
-        return VOUCHER_EMAIL_TEMPLATE.formatted(
-                safeText(payload.getCampaignName(), "Chiến dịch khuyến mãi"),
-                safeText(payload.getRuleName(), "Ưu đãi thành viên"),
-                safeText(payload.getVoucherCode(), ""),
-                safeText(payload.getStartTime(), "Có hiệu lực ngay"),
-                safeText(payload.getEndTime(), "Không giới hạn"),
+        return String.format(
+                VOUCHER_EMAIL_TEMPLATE,
+                safeText(payload.getCampaignName(), "Ưu đãi đặc biệt"),
+                safeText(payload.getRuleName(), "Ưu đãi dành riêng cho bạn"),
+                safeText(payload.getVoucherCode(), "N/A"),
+                safeText(payload.getStartTime(), "Đang cập nhật"),
+                safeText(payload.getEndTime(), "Đang cập nhật"),
                 usageLimit);
     }
 
     private String safeText(String value, String fallback) {
-        return (value != null && !value.isBlank()) ? value : fallback;
+        return value != null && !value.isBlank() ? value : fallback;
     }
 }
