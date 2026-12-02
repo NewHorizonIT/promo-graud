@@ -28,15 +28,17 @@ import time
 import requests
 
 # ── CONFIG ────────────────────────────────────────────────────────────────────
+# QUAN TRỌNG: Script này chạy trên LOCAL DEV (rate-limit = 5 req/60s)
+# KHÔNG dùng Railway prod URL ở đây — prod đã raise rate-limit lên 200 cho demo Redis Lock
 BASE_URL    = "http://localhost:8080/api/v1"
 
 # User dùng để test (phải tồn tại trong DB)
-USERNAME    = "horizon"
-PASSWORD    = "123456"
+USERNAME    = "anhquan"
+PASSWORD    = "1234567"
 
 # Cần có ít nhất 1 sản phẩm và 1 voucher đang ACTIVE với limitClient=1
 PRODUCT_ID  = 1
-VOUCHER_ID  = 3   # <- Điền voucher ID vào đây, ví dụ: 5
+VOUCHER_ID  = 1017   # <- Điền voucher ID vào đây, ví dụ: 5
 
 # Để test Multi-Account, cần 4 user khác nhau
 # Script sẽ tự đăng ký nếu để AUTO_REGISTER = True

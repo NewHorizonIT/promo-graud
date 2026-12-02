@@ -24,6 +24,17 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class RuleController {
     private final RuleCampaignService ruleCampaignService;
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<RuleResponse>> getById(@PathVariable Integer id) {
+        RuleResponse response = ruleCampaignService.getById(id);
+        return ResponseEntity.ok(
+                ApiResponse.<RuleResponse>builder()
+                        .code(1000)
+                        .message("Lấy rule thành công")
+                        .result(response)
+                        .build());
+    }
+
     @GetMapping
     public ResponseEntity<PaginatedResponse<RuleResponse>> getAll(
             @RequestParam(required = false) String name,

@@ -12,7 +12,9 @@ export function useOverviewStats() {
   return useQuery({
     queryKey: ['admin', 'analytics', 'overview'],
     queryFn: getOverviewStats,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 0,
+    refetchInterval: 5000,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -21,7 +23,8 @@ export function useCampaignStats(campaignId) {
     queryKey: ['admin', 'analytics', 'stats', campaignId],
     queryFn: () => getCampaignStats(campaignId),
     enabled: !!campaignId,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 0,
+    refetchInterval: 5000,
   });
 }
 
@@ -30,7 +33,8 @@ export function useCampaignTimeline(campaignId, params = {}) {
     queryKey: ['admin', 'analytics', 'timeline', campaignId, params],
     queryFn: () => getCampaignTimeline(campaignId, params),
     enabled: !!campaignId,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 0,
+    refetchInterval: 5000,
   });
 }
 
@@ -39,7 +43,8 @@ export function useRuleBreakdown(campaignId) {
     queryKey: ['admin', 'analytics', 'rule-breakdown', campaignId],
     queryFn: () => getRuleBreakdown(campaignId),
     enabled: !!campaignId,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 0,
+    refetchInterval: 5000,
   });
 }
 
@@ -48,7 +53,8 @@ export function useTopUsers(campaignId, limit = 10) {
     queryKey: ['admin', 'analytics', 'top-users', campaignId, limit],
     queryFn: () => getTopUsers(campaignId, limit),
     enabled: !!campaignId,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 0,
+    refetchInterval: 5000,
   });
 }
 
@@ -57,6 +63,7 @@ export function useVoucherUtilization(campaignId, sortBy = 'usage_rate', sortDir
     queryKey: ['admin', 'analytics', 'voucher-utilization', campaignId, sortBy, sortDir],
     queryFn: () => getVoucherUtilization(campaignId, sortBy, sortDir),
     enabled: !!campaignId,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 0,
+    refetchInterval: 5000,
   });
 }

@@ -2,6 +2,7 @@ package group2d.promo_graud.modules.voucher.repository;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -44,6 +45,8 @@ public interface VoucherRedemptionRepository extends JpaRepository<VoucherRedemp
             @Param("userId") Integer userId,
             @Param("voucherId") Integer voucherId,
             @Param("since") LocalDateTime since);
+
+    Optional<VoucherRedemption> findByOrderId(Integer orderId);
 
     // Số lần redeem từ một IP kể từ mốc thời gian
     @Query(
