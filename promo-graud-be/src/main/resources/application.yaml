@@ -5,6 +5,10 @@ spring:
   application:
     name: promo-graud
 
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.batch.autoconfigure.BatchJobLauncherAutoConfiguration
+
   datasource:
     driver-class-name: org.postgresql.Driver
 
