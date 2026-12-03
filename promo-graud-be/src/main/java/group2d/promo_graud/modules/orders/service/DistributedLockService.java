@@ -33,7 +33,7 @@ public class DistributedLockService {
     // setIfAbsent kèm TTL -> thành công trả true -> thất bại thì sleep 10ms rồi thử lại -> hết 4
     // giây trả false
     public boolean tryLock(String lockKey, String lockValue, long lockTime) {
-        long timeout = 1000;
+        long timeout = 3000;
         long retryInterval = 10;
         long startTime = System.currentTimeMillis();
         while (System.currentTimeMillis() - startTime < timeout) {
