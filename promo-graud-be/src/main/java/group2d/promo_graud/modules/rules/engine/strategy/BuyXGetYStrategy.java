@@ -59,7 +59,7 @@ public class BuyXGetYStrategy implements RuleStrategy {
                         .orElse(null);
 
         if (productBuy == null || productBuy.getQuantity() < xQuantity) {
-            return BigDecimal.ZERO;
+            throw new AppException(RuleCampaignErrorCode.RULE_NOT_ELIGIBLE);
         }
 
         int sets = productBuy.getQuantity() / xQuantity;
@@ -72,7 +72,7 @@ public class BuyXGetYStrategy implements RuleStrategy {
                         .orElse(null);
 
         if (yInOrderItems == null) {
-            return BigDecimal.ZERO;
+            throw new AppException(RuleCampaignErrorCode.RULE_NOT_ELIGIBLE);
         }
 
         int actualFree = Math.min(totalFree, yInOrderItems.getQuantity());
